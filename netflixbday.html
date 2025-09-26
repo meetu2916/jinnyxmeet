@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tadaaaa! It's Your Day — Birthday Special</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {margin:0;font-family:'Poppins',sans-serif;background:#141414;color:#fff;overflow-x:hidden;}
+    header {display:flex;flex-direction:column;align-items:center;padding:20px;}
+    .logo {color:#e50914;font-size:28px;font-weight:bold;}
+    .sub-logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #dfafb5; /* soft pink shade to match title but distinct */
+      margin-top: 5px;
+    }
+
+    /* Intro */
+    #intro {position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;animation:fadeOut 1s ease 4s forwards;}
+    #intro .n-container {position:relative;width:160px;height:200px;}
+    #intro .n-left, #intro .n-right {position:absolute;top:0;width:60px;height:100%;background:#b1060f;}
+    #intro .n-left {left:0;}
+    #intro .n-right {right:0;}
+    #intro .n-diagonal {position:absolute;top:0;left:50px;width:60px;height:100%;background:#e50914;transform:skewX(-20deg);box-shadow:0 0 30px rgba(229,9,20,0.9);}
+
+    /* Glow Ripple */
+    #intro::before {content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(rgba(229,9,20,0.6), transparent 70%);animation:ripple 3s ease infinite;}
+    @keyframes ripple {
+      0% {transform:scale(0.8);opacity:0.8;}
+      50% {transform:scale(1.2);opacity:0.4;}
+      100% {transform:scale(1.5);opacity:0;}
+    }
+
+    @keyframes fadeOut {to {opacity:0;visibility:hidden;}}
+
+    /* Profile Select */
+    #profiles {display:none;flex-direction:column;align-items:center;justify-content:center;height:100vh;}
+    #profiles h2 {margin-bottom:20px;}
+    .profile-list {display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+    .profile {width:120px;height:120px;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;}
+    .profile img {width:100%;height:100%;object-fit:cover;}
+    .profile span {position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);text-align:center;padding:4px;font-size:14px;}
+
+    /* Featured */
+    .featured {position:relative;height:300px;margin:20px;border-radius:12px;overflow:hidden;}
+    .featured video {position:absolute;width:100%;height:100%;object-fit:cover;filter:brightness(0.6);}
+    .featured-text {position:relative;z-index:2;padding:20px;animation:fadeInUp 2s ease;}
+    .featured-text h1 {margin:0;font-size:36px;}
+    .featured-text p {margin-top:8px;font-size:18px;color:#ccc;}
+    .featured-text .love-lines {
+      margin-top: 12px;
+      font-size: 16px;
+      color: #fff;
+      font-style: italic;
+      max-width: 600px;
+      line-height: 1.5;
+    }
+
+    /* Rows */
+    .row {margin:20px;}
+    .row h2 {font-size:18px;margin-bottom:10px;}
+
+    /* Posters Row */
+    .posters {
+      display:flex;
+      gap:10px;
+      overflow-x:auto;
+      scroll-behavior:smooth;
+      padding-bottom:10px;
+    }
+    .posters::-webkit-scrollbar {display:none;}
+
+    .poster {
+      flex:0 0 150px;
+      height:220px;
+      background:#333;
+      border-radius:8px;
+      position:relative;
+      overflow:hidden;
+      transform:scale(0.9);
+      opacity:0;
+      animation:slideIn 0.8s ease forwards;
+    }
+    .poster:nth-child(1){animation-delay:0.2s;}
+    .poster:nth-child(2){animation-delay:0.4s;}
+    .poster:nth-child(3){animation-delay:0.6s;}
+    .poster:nth-child(4){animation-delay:0.8s;}
+    .poster:nth-child(5){animation-delay:1s;}
+    .poster:nth-child(6){animation-delay:1.2s;}
+
+    .poster img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:transform 0.3s, box-shadow 0.3s;
+    }
+    .poster:hover img {
+      transform:scale(1.1);
+      box-shadow:0 0 20px rgba(229,9,20,0.7);
+    }
+
+    .poster span {position:absolute;bottom:0;left:0;right:0;padding:6px;text-align:center;background:rgba(0,0,0,0.6);font-size:14px;}
+    .poster.open-me::after {
+      content: "Open Me";
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      text-align: center;
+      background: rgba(229,9,20,0.7);
+      font-size: 16px;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    /* Video Overlay */
+    #playerOverlay {
+      display:none;
+      position:fixed;
+      top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.95);
+      z-index:1000;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      opacity:0;
+      transition:opacity 0.5s ease;
+    }
+    #playerOverlay.show {
+      display:flex;
+      opacity:1;
+    }
+    #playerOverlay video {
+      width:80%;
+      max-height:80%;
+      border-radius:10px;
+    }
+    #closeBtn {
+      position:absolute;
+      top:20px;right:30px;
+      font-size:28px;
+      background:none;
+      border:none;
+      color:#fff;
+      cursor:pointer;
+    }
+
+    footer {text-align:center;padding:20px;font-size:14px;color:#777;}
+
+    @keyframes fadeInUp {from {opacity:0;transform:translateY(30px);} to {opacity:1;transform:translateY(0);}}
+    @keyframes slideIn {from {transform:translateY(30px) scale(0.8);opacity:0;} to {transform:translateY(0) scale(1);opacity:1;}}
+  </style>
+</head>
+<body>
+  <audio id="bgm" loop>
+    <source src="bgm.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="introSound">
+    <source src="tadum.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="whoosh">
+    <source src="whoosh.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Netflix Intro -->
+  <div id="intro">
+    <div class="n-container">
+      <div class="n-left"></div>
+      <div class="n-right"></div>
+      <div class="n-diagonal"></div>
+    </div>
+  </div>
+
+  <!-- Profile Select -->
+  <div id="profiles">
+    <h2>Who's Watching?</h2>
+    <div class="profile-list">
+      <div class="profile" onclick="enterApp()">
+        <img src="meetphoto.jpg" alt="Profile">
+        <span>Meet</span>
+      </div>
+      <div class="profile" onclick="enterApp()">
+        <img src="jinendraphoto.jpg" alt="Profile">
+        <span>Babee</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main UI -->
+  <div id="app" style="display:none;">
+    <header>
+      <div class="logo">Tadaaaa! It's Your Day</div>
+      <div class="sub-logo">Lots Of Love Nova</div>
+    </header>
+
+    <section class="featured">
+      <video autoplay muted loop>
+        <source src="bgm.mp4" type="video/mp4">
+      </video>
+      <div class="featured-text">
+        <h1>Happy Birthday Babe!</h1>
+        <p>Now Streaming: Love, Laughter & Cake</p>
+        <div class="love-lines">
+          You are my laughter in silence, and my warmth in every storm.<br>
+          This little project is a piece of my heart, stitched with our memories and late-night dreams.<br>
+          Every frame, every sound, every detail is a love letter I’ve built just for you.
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2>Memories Collection</h2>
+      <div class="posters">
+        <div class="poster"><img src="childhood.jpg"><span>Childhood</span></div>
+        <div class="poster open-me" onclick="playCustom('youmevideo.mp4')"><img src="you and me.jpg"><span>You & Me</span></div>
+        <div class="poster"><img src="holi.jpg"><span>Our First Holi</span></div>
+        <div class="poster"><img src="lastmeetupbeforeldr.jpg"><span>Last Meetup Before LDR</span></div>
+        <div class="poster"><img src="navratri2k24.jpg"><span>Navratri</span></div>
+        <div class="poster open-me" onclick="playCustom('specialtimevideo.mp4')"><img src="specialtimess.jpg"><span>Special Times</span></div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2>Birthday Special Episodes</h2>
+      <div class="posters">
+        <div class="poster" onclick="playCustom('videoep1.mp4')"><img src="ep1.jpg"><span>Episode 1</span></div>
+        <div class="poster" onclick="playCustom('ep2.mp4')"><img src="ep2.jpg"><span>Episode 2</span></div>
+        <div class="poster" onclick="playCustom('videoep3.mp4')"><img src="ep3.jpg"><span>Episode 3</span></div>
+        <div class="poster" onclick="playCustom('videoep4.mp4')"><img src="ep4.jpg"><span>Episode 4</span></div>
+      </div>
+    </section>
+
+    <footer>
+      Directed by Meet • Produced with Love ❤️
+    </footer>
+  </div>
+
+  <!-- Fullscreen Video Overlay -->
+  <div id="playerOverlay">
+    <button id="closeBtn" onclick="closePlayer()">✖</button>
+    <video id="videoPlayer" controls>
+      <source src="videoep1.mp4" type="video/mp4">
+    </video>
+  </div>
+
+<script>
+  // After intro, show profile selection
+  setTimeout(()=>{
+    document.getElementById('intro').style.display='none';
+    document.getElementById('profiles').style.display='flex';
+  }, 5000);
+
+  window.onload = ()=>{
+    document.getElementById('introSound').play();
+  }
+
+  function enterApp(){
+    document.getElementById('profiles').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('bgm').play();
+  }
+
+  function playCustom(src){
+    const overlay = document.getElementById('playerOverlay');
+    const video = document.getElementById('videoPlayer');
+    overlay.style.display='flex';
+    setTimeout(()=>overlay.classList.add('show'),10);
+    document.getElementById('bgm').pause();
+    document.getElementById('whoosh').play();
+    video.src = src;
+    video.currentTime = 0;
+    video.play();
+  }
+
+  function closePlayer(){
+    const overlay = document.getElementById('playerOverlay');
+    const video = document.getElementById('videoPlayer');
+    overlay.classList.remove('show');
+    setTimeout(()=>{overlay.style.display='none';},500);
+    video.pause();
+    document.getElementById('bgm').play();
+  }
+</script>
+</body>
+</html>
